@@ -45,8 +45,8 @@ public class TemplateAuto extends OpMode {
 
     @Override
     public void start() {
-        necter_shooter.setFlywheelTargetRpm(1800, Constant.TICKS_PER_REVOLUTION_FLYWHEEL);
-        pollen_shooter.setFlywheelTargetRpm(1800, Constant.TICKS_PER_REVOLUTION_FLYWHEEL);
+        pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
+        necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.NECTAR_VEL);
     }
 
     @Override

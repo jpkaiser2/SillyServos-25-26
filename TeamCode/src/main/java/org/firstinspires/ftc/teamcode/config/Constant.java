@@ -16,4 +16,9 @@ public final class Constant {
 
     public static final double TICKS_PER_REVOLUTION_FLYWHEEL = 6000 * 28; // 6000 = rpm, 28 = ticks per rev at base
     public static final double GRAVITY = 9.80665; // m/s^2
+
+    public static final double HOOD_DEGREES_PER_SERVO_REVOLUTION = 30; // this is a guess, you need to fix this
+
+    public static final double POLLEN_VEL = 1;
+    public static final double NECTAR_VEL = 1;
 }

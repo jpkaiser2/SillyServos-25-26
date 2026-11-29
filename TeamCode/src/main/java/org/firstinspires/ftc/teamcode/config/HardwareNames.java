@@ -18,4 +18,7 @@ public final class HardwareNames {
     public static final String HOOD_S = "hoodPollen";
     public static final String PINPOINT = "pinpoint"; // Odometry
 
+    public static final String BLOCKER_S = "blockerPollen";
+    public static final String BLOCKER_L = "blockerNectar";
+
 }

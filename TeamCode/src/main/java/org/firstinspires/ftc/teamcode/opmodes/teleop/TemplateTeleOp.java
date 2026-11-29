@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.pedropathing.follower.Follower;
 
+import com.pedropathing.ivy.Scheduler;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -19,37 +21,47 @@ public class TemplateTeleOp extends OpMode {
     private Shooter pollen_shooter;
     private Shooter necter_shooter;
 
+    private Scheduler scheduler;
 
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
 
         Shooter pollen_shooter = new Shooter(
+                follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_S),
+                hardwareMap.get(Servo.class, HardwareNames.BLOCKER_S),
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_S)
         );
         Shooter necter_shooter = new Shooter(
+                follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_L),
+                hardwareMap.get(Servo.class, HardwareNames.BLOCKER_L),
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L)
         );
+
+        TeleOpMove teleopMovement = new TeleOpMove(follower, gamepad1);
+        Scheduler.schedule(teleopMovement);
+
+    }
+
+    @Override
+    public void start() {
+        pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
+        necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.NECTAR_VEL);
     }
 
     @Override
     public void loop() {
-        follower.manual(
-                -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x
-        );
-        follower.update();
+        Scheduler.execute();
 
-        for (int i=0; i <= 1; i++) {
-            Shooter shooter = i == 0 ? pollen_shooter : necter_shooter;
-            boolean input = i == 0 ? gamepad2.
+        if (gamepad2.left_trigger_pressed) {
+            pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
         }
 
-        pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL);
-        necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL)
+
+
+
 
 
     }
