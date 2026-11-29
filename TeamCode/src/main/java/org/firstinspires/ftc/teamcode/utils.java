@@ -8,7 +8,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Rotation;
 
 public class utils {
-  public static Pose2D toFTCPose(Pose pose) { // todo implement
+  public static Pose2D toFTCPose(Pose pose) {
     return new Pose2D(DistanceUnit.INCH, -pose.y()+72 ,pose.x()-72 , AngleUnit.RADIANS, pose.heading() + Math.PI / 2);
   }
 

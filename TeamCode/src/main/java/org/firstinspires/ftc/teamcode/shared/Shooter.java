@@ -5,6 +5,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.*;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -31,7 +32,8 @@ public class Shooter {
     this.hood = hood;
 
     this.flywheel = flywheel;
-    flywheel.setVelocityPIDFCoefficients(1, 1, 1, 1); // todo: needs to be tuned
+    flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+    flywheel.setVelocityPIDFCoefficients(2, 0.02, 0, 0.25); // todo: needs to be tuned, this is just a guess, a vibe
 
     this.local = local;
     this.blocker = blocker;

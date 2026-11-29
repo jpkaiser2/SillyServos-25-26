@@ -41,11 +41,12 @@ public class TemplateTeleOp extends OpMode {
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L)
         );
 
-        TeleOpMove teleopMovement = new TeleOpMove(follower, gamepad1); // handles movement
         pollen_angle = pollen_shooter.new AngleHood(false);
         nectar_angle = necter_shooter.new AngleHood(false);
+        pollen_angle.immortal = true;
+        nectar_angle.immortal = true;
 
-        Scheduler.schedule(teleopMovement, pollen_angle, nectar_angle);
+        Scheduler.schedule(pollen_angle, nectar_angle);
 
     }
 
@@ -57,7 +58,12 @@ public class TemplateTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        Scheduler.execute();
+        follower.manual(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x
+        );
+        follower.update();
 
         // code for flywheel management
         if (gamepad2.left_bumper) {
@@ -74,16 +80,6 @@ public class TemplateTeleOp extends OpMode {
         pollen_angle.setAngle(gamepad2.left_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
         nectar_angle.setAngle(gamepad2.right_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
 
-
-
-
-
-
-
-
-
-
-
-
+        Scheduler.execute();
     }
 }
