@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Scheduler;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -24,6 +25,8 @@ public class TemplateTeleOp extends OpMode {
     private Shooter.AngleHood pollen_angle;
     private Shooter.AngleHood nectar_angle;
 
+    private DcMotor intake_motor;
+
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -40,6 +43,8 @@ public class TemplateTeleOp extends OpMode {
                 hardwareMap.get(Servo.class, HardwareNames.BLOCKER_L),
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L)
         );
+
+        intake_motor = hardwareMap.get(DcMotor.class, HardwareNames.TRANSFER);
 
         pollen_angle = pollen_shooter.new AngleHood(false);
         nectar_angle = necter_shooter.new AngleHood(false);
@@ -59,9 +64,9 @@ public class TemplateTeleOp extends OpMode {
     @Override
     public void loop() {
         follower.manual(
-                -gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x
+                -gamepad1.left_stick_y * Constant.TELEOP_MAX_DRIVE_POWER,
+                gamepad1.left_stick_x * Constant.TELEOP_MAX_DRIVE_POWER,
+                gamepad1.right_stick_x * Constant.TELEOP_MAX_TURN_POWER
         );
         follower.update();
 
@@ -77,8 +82,10 @@ public class TemplateTeleOp extends OpMode {
             necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, 0);
         }
 
+        //handle hood positions
         pollen_angle.setAngle(gamepad2.left_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
         nectar_angle.setAngle(gamepad2.right_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
+        intake_motor.setPower(gamepad1.left_trigger * Constant.INTAKE_POWER);
 
         Scheduler.execute();
     }

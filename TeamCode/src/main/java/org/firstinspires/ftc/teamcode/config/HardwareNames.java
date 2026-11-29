@@ -10,8 +10,8 @@ public final class HardwareNames {
     public static final String RIGHT_FRONT_DRIVE = "rightFront";
     public static final String LEFT_BACK_DRIVE = "leftBack";
     public static final String RIGHT_BACK_DRIVE = "rightBack";
-    public static final String INTAKE_MAIN = "intakeMain";
-    public static final String INTAKE_SMALL = "intakeSmall";
+    public static final String TRANSFER = "transfer";
+    public static final String INTAKE = null;
     public static final String FLYWHEEL_L = "flywheelNectar";
     public static final String FLYWHEEL_S = "flywheelPollen";
     public static final String HOOD_L = "hoodNectar";

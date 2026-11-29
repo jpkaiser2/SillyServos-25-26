@@ -6,14 +6,11 @@ package org.firstinspires.ftc.teamcode.config;
 public final class Constant {
   private Constant() {
   }
-    public static final double MAX_DRIVE_POWER = 1.0;
-    public static final double MAX_TURN_POWER = 1.0;
+    public static final double TELEOP_MAX_DRIVE_POWER = 1.0;
+    public static final double TELEOP_MAX_TURN_POWER = 1.0;
+    public static final double INTAKE_POWER = 0.2;
 
-    public static final boolean FIELD_CENTRIC_TELEOP = true;
-
-    public static final double AUTO_FORWARD_POWER = 0.35;
-    public static final double AUTO_FORWARD_SECONDS = 1.5;
-
+    public static final boolean FIELD_CENTRIC_TELEOP = false; // not done
     public static final double TICKS_PER_REVOLUTION_FLYWHEEL = 6000 * 28; // 6000 = rpm, 28 = ticks per rev at base
     public static final double GRAVITY = 9.80665; // m/s^2
 
