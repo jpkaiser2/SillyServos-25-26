@@ -21,27 +21,31 @@ public class TemplateTeleOp extends OpMode {
     private Shooter pollen_shooter;
     private Shooter necter_shooter;
 
-    private Scheduler scheduler;
+    private Shooter.AngleHood pollen_angle;
+    private Shooter.AngleHood nectar_angle;
 
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
 
-        Shooter pollen_shooter = new Shooter(
+        pollen_shooter = new Shooter(
                 follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_S),
                 hardwareMap.get(Servo.class, HardwareNames.BLOCKER_S),
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_S)
         );
-        Shooter necter_shooter = new Shooter(
+        necter_shooter = new Shooter(
                 follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_L),
                 hardwareMap.get(Servo.class, HardwareNames.BLOCKER_L),
                 hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L)
         );
 
-        TeleOpMove teleopMovement = new TeleOpMove(follower, gamepad1);
-        Scheduler.schedule(teleopMovement);
+        TeleOpMove teleopMovement = new TeleOpMove(follower, gamepad1); // handles movement
+        pollen_angle = pollen_shooter.new AngleHood(false);
+        nectar_angle = necter_shooter.new AngleHood(false);
+
+        Scheduler.schedule(teleopMovement, pollen_angle, nectar_angle);
 
     }
 
@@ -55,9 +59,26 @@ public class TemplateTeleOp extends OpMode {
     public void loop() {
         Scheduler.execute();
 
-        if (gamepad2.left_trigger_pressed) {
+        // code for flywheel management
+        if (gamepad2.left_bumper) {
             pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
+        } else {
+            pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, 0);
         }
+        if (gamepad2.right_bumper) {
+            necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.NECTAR_VEL);
+        } else {
+            necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, 0);
+        }
+
+        pollen_angle.setAngle(gamepad2.left_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
+        nectar_angle.setAngle(gamepad2.right_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
+
+
+
+
+
+
 
 
 

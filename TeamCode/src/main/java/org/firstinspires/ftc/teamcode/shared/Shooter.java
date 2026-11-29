@@ -1,15 +1,10 @@
 package org.firstinspires.ftc.teamcode.shared;
 
-import static org.firstinspires.ftc.teamcode.utils.toFTCPose;
-
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.controllers.Controller;
-import com.pedropathing.controllers.PIDController;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.behaviors.*;
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -17,7 +12,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.config.Constant;
 import org.firstinspires.ftc.teamcode.utils;
 
@@ -35,17 +29,16 @@ public class Shooter {
 
   public Shooter(Follower local, Servo hood, Servo blocker, DcMotorEx flywheel) {
     this.hood = hood;
+
     this.flywheel = flywheel;
+    flywheel.setVelocityPIDFCoefficients(1, 1, 1, 1); // todo: needs to be tuned
+
     this.local = local;
     this.blocker = blocker;
-
-    flywheelController = new PIDController(1, 1, 1); // todo: yea, fix that
-
  }
 
   public void setFlywheelTargetRpm(double rpm, double ticks_per_rev, double launch_velocity) {
     this.lauch_vel = launch_velocity;
-    // todo fix
     flywheel.setVelocity(rpm*ticks_per_rev);
   }
 
@@ -79,6 +72,7 @@ public class Shooter {
   public class AngleHood implements Command {
     private boolean angle_at_target;
     private double target_pos;
+    public boolean immortal;
     public AngleHood(boolean at_target) {
       this.angle_at_target = at_target;
     }
@@ -94,7 +88,7 @@ public class Shooter {
 
     @Override
     public boolean done() {
-      return Math.abs(hood.getPosition() - target_pos) <= 0.05;
+      return Math.abs(hood.getPosition() - target_pos) <= 0.05 && !(immortal);
     }
 
     @Override
