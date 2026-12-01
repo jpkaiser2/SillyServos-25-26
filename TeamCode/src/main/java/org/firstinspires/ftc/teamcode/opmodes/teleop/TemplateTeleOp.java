@@ -15,6 +15,9 @@ import org.firstinspires.ftc.teamcode.config.HardwareNames;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.shared.Shooter;
 
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.ManualDrive;
+
 @TeleOp(name = "Normal TeleOp", group = "TeleOp")
 public class TemplateTeleOp extends OpMode {
     private Follower follower;
@@ -63,11 +66,23 @@ public class TemplateTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        follower.manual(
+        
+        if (Constant.FIELD_CENTRIC_TELEOP) {
+            DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x,
+                follower.pose().heading()
+            );
+
+            follower.manual(powers);
+        } else {
+            follower.manual(
                 -gamepad1.left_stick_y * Constant.TELEOP_MAX_DRIVE_POWER,
                 gamepad1.left_stick_x * Constant.TELEOP_MAX_DRIVE_POWER,
                 gamepad1.right_stick_x * Constant.TELEOP_MAX_TURN_POWER
-        );
+            );
+        }        
         follower.update();
 
         // code for flywheel management
