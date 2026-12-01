@@ -10,6 +10,8 @@ The position-aware program is **Shooter TeleOp**. It tracks the robot's position
 
 Drivers can start with the controls below. For first setup, work through one tuning section at a time; Foresight is needed for Shooting Auto, but can wait while you set up manual driving and the shooters.
 
+**Temporary meet setup:** Shooter TeleOp is currently **pollen-only**. G2 A/B selection is disabled; RB spins up pollen and RT shoots pollen. Nectar hardware initialization, calibration loading, control, telemetry, and target checks are commented out in `ShooterTeleOp.java` for later restoration. This OpMode needs only the selected start and pollen hive measured. The shared `intake` motor still drives both transfer paths. Nectar hood/gate servos are not commanded in this setup. The two-shooter documentation below describes the full setup; Turret Tuner and Shooting Auto still use both shooters.
+
 ## Find what you need
 
 - [What the code does](#what-the-code-does)
