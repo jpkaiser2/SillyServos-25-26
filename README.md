@@ -30,7 +30,7 @@ An **OpMode** is a program selected on the Driver Station. This project provides
 
 | Program | Purpose | What it needs |
 | --- | --- | --- |
-| **Simple TeleOp** | Standard mecanum driving, manual flywheel power/angle, and intake/transfer. | Four drive motors, one flywheel/angle servo, intake motor, transfer motor, and two CR servos. |
+| **Simple TeleOp** | Standard mecanum driving, manual flywheel power/angle, and intake/transfer. | Four drive motors, one flywheel/angle servo, and one shared intake/transfer motor. |
 | **Template TeleOp** | Drive with the sticks and display position. Sets a local `(0, 0, 0)` pose at Play. | Four drive motors and Pinpoint; configured and calibrated for accurate driving. |
 | **Shooter TeleOp** | Drive, aim the chassis, control both shooters, and run intake/transfer. Loads saved turret calibration at INIT. | All hardware below, shooter calibration, and the selected start plus both hive aim points for that alliance. |
 | **Turret Tuner** | Adjust hood/RPM live, record successful shots, calculate calibration, and save it on the robot. | All hardware below, tuned Pedro, basic shooter geometry, and a practice target. No FieldConfig measurements or Foresight needed. |
@@ -43,7 +43,7 @@ An **OpMode** is a program selected on the Driver Station. This project provides
 
 Every loop, `ShooterMath` uses the robot pose, the shooter's mounting offset, and the fixed hive coordinates to calculate distance, launch angle, flywheel RPM, and heading error. When spin-up is held, the selected hood moves and the flywheel uses encoder velocity control to reach the requested speed. The other flywheel stops.
 
-**Both feed paths run together.** The intake also feeds nectar. Pollen has a separate transfer motor and two continuous-rotation servos commanded in opposite directions. Intake and shooting commands run both paths; reverse reverses both paths and stops the flywheels. Each shooter has its own blocking gate: only the selected shooter opens its gate on a valid shoot command. Both gates stay closed during intake-only operation and spin-up, and close on reverse or Stop.
+**Both feed paths run together.** One motor, `intake`, drives the intake and both pollen/nectar transfers. Intake and shooting commands run both paths; reverse reverses both paths and stops the flywheels. Each shooter has its own blocking gate: only the selected shooter opens its gate on a valid shoot command. Both gates stay closed during intake-only operation and spin-up, and close on reverse or Stop.
 
 The shot calculation assumes a stationary robot. Shooter TeleOp has no camera-based position correction, automatic ball detection, or automatic wait for aim/RPM before feeding. Turret Tuner adds a stationary/RPM check for its calibration shots. Stop moving and let the hood and flywheel settle before shooting.
 
@@ -91,11 +91,11 @@ If the selected start or either hive aim point for its alliance is unmeasured, t
 | **Hold G1 LB** | Stop translation and automatically turn toward the selected shooter's hive. Overrides the sticks while held. |
 | **G2 A / B** | Select pollen / nectar. Changing selection stops the previous flywheel. |
 | **Hold G2 RB** | Move the selected hood and spin up the selected flywheel. Both gates stay closed unless RT is also held. |
-| **Hold G2 LB** | Run intake, pollen transfer, and both transfer servos. Does not itself spin a flywheel. |
+| **Hold G2 LB** | Run the shared intake/transfer motor forward. Does not itself spin a flywheel. |
 | **Hold G2 RT** | Spin the selected flywheel, open its gate, and feed through both paths when the shot calculation is valid. The other gate stays closed. Activates above 10% trigger travel. |
-| **Hold G2 X** | Reverse both feed paths and transfer servos; stop both flywheels. Takes priority over the other G2 feed/spin controls. |
+| **Hold G2 X** | Reverse the shared intake/transfer motor; stop both flywheels. Takes priority over the other G2 feed/spin controls. |
 | **Release G2 LB, RB, RT, and X** | Stop feed commands and flywheel commands, and close both gates. The hood holds its last commanded position. |
-| **Driver Station Stop** | Stop drivetrain, flywheel, feed-motor, and transfer-servo commands; close both gates. Flywheels may coast down. |
+| **Driver Station Stop** | Stop drivetrain, flywheel, and shared intake/transfer motor commands; close both gates. Flywheels may coast down. |
 
 In Shooter TeleOp's field-centric mode, pushing the left stick forward commands **+X**, and pushing it left commands **+Y** in Pedro's field diagram. These directions do not flip with alliance. Template TeleOp uses the robot's orientation at Play as its local zero heading. Set `FIELD_CENTRIC_TELEOP = false` in [RobotConstants][robot-constants] for translation relative to the robot instead.
 
@@ -105,7 +105,7 @@ In Shooter TeleOp's field-centric mode, pushing the left stick forward commands 
 
 Select **Simple TeleOp** on the Driver Station, press INIT, then Play. This program drives the four motors directly with standard mecanum mixing. Driving is always **robot-centric**: stick forward moves toward the robot's front, regardless of its orientation. No Pinpoint, IMU, starting-position selection, or hive coordinates are used.
 
-The single flywheel uses direct motor power with no encoder requirement or shooter math. The angle servo uses a manually selected position. The intake motor, transfer motor, and two continuous-rotation transfer servos run together; the transfer servos rotate in opposite directions. No gates, second shooter, or saved calibration are required.
+The single flywheel uses direct motor power with no encoder requirement or shooter math. The angle servo uses a manually selected position. One shared motor, `intake`, runs the intake and both transfers together. No gates, second shooter, or saved calibration are required.
 
 | Control | Action |
 | --- | --- |
@@ -118,17 +118,17 @@ The single flywheel uses direct motor power with no encoder requirement or shoot
 | **Tap G2 D-pad up/down** | Increase/decrease flywheel power by 0.05, limited to 0–1. |
 | **Tap G2 D-pad right/left** | Increase/decrease angle servo position by 0.01. |
 | **Release G2 LB/RB/RT/X** | Stop intake/transfer and flywheel power. The angle servo holds its position. |
-| **Driver Station Stop** | Stop all motor and transfer servo power. |
+| **Driver Station Stop** | Stop all motor power. |
 
 Use **RB to spin up, aim manually, then RT to shoot**. RT feeds immediately; it does not wait for the flywheel to reach speed. The flywheel coasts when power stops. LB can run intake/transfer even with flywheel power set to zero.
 
 Flywheel power starts at **0.60**. The angle servo moves to **0.50 at INIT**, with starting travel limits of **0.20–0.80**. Set `ANGLE_MIN`, `ANGLE_MAX`, and `ANGLE_START` in [SimpleTeleOp.java][simple-teleop] to match the actual linkage. Increasing servo position may raise or lower the angle depending on the linkage. Settings last for this run only.
 
-This OpMode uses `flywheelPollen` and `hoodPollen` for the single shooter. Change `FLYWHEEL_NAME` and `ANGLE_SERVO_NAME` at the top of `SimpleTeleOp.java` if needed. `FLYWHEEL_DIRECTION` is also set there. Drive and intake/transfer directions and power limits come from `RobotConstants`; the right transfer servo always uses the opposite direction to the left.
+This OpMode uses `flywheelPollen` and `hoodPollen` for the single shooter. Change `FLYWHEEL_NAME` and `ANGLE_SERVO_NAME` at the top of `SimpleTeleOp.java` if needed. `FLYWHEEL_DIRECTION` is also set there. Drive and shared intake/transfer motor directions and power limits come from `RobotConstants`.
 
 ## Hardware and first deployment
 
-Use these exact names in the active Robot Controller hardware configuration. **Simple TeleOp requires only the four drive motors, `flywheelPollen`, `hoodPollen`, `intakeMain`, `intakeSmall`, and the two transfer CR servos.** Names are case-sensitive. Assign the real ports and motor models; Java names alone do not create the hardware configuration.
+Use these exact names in the active Robot Controller hardware configuration. **Simple TeleOp requires only the four drive motors, `flywheelPollen`, `hoodPollen`, and `intake`.** Names are case-sensitive. Assign the real ports and motor models; Java names alone do not create the hardware configuration.
 
 | Device | Configuration name | Type |
 | --- | --- | --- |
@@ -138,9 +138,7 @@ Use these exact names in the active Robot Controller hardware configuration. **S
 | Pollen / nectar flywheel | `flywheelPollen` / `flywheelNectar` | Motors with working encoders |
 | Pollen / nectar hood | `hoodPollen` / `hoodNectar` | Positional servos |
 | Pollen / nectar blocking gate | `gatePollen` / `gateNectar` | Positional servos |
-| Intake and nectar feeder | `intakeMain` | Motor |
-| Pollen transfer | `intakeSmall` | Motor |
-| Left / right pollen transfer | `pollenTransferLeft` / `pollenTransferRight` | Continuous-rotation servos |
+| Shared intake and pollen/nectar transfers | `intake` | Motor |
 
 The names are defined in [HardwareNames.java][hardware-names]. Simple TeleOp uses a subset of these names and does not require flywheel encoders; the full list is for the other OpModes. The Pinpoint forward pod connects to its X input; the lateral pod connects to Y. See the [official Pinpoint setup guide](https://pedropathing.com/docs/pathing/tuning/localization/pinpoint) for mounting and wiring.
 
@@ -321,7 +319,7 @@ If wheel geometry, encoder gearing, launch position, hood name, or motor directi
 
 ### 5. Check feeding and chassis aim
 
-Set feed directions and powers in [RobotConstants][robot-constants]: `INTAKE_DIRECTION`, `POLLEN_TRANSFER_DIRECTION`, `TRANSFER_LEFT_SERVO_DIRECTION`, and the three feed-power magnitudes. Positive motion must feed toward the shooters; the right transfer servo is automatically opposite the left. Verify with reduced power before loading balls.
+Set the shared motor direction and power in [RobotConstants][robot-constants]: `INTAKE_DIRECTION` and `INTAKE_POWER` (0–1). Positive motion must run the intake and both transfers toward the shooters. Verify with reduced power before loading balls.
 
 The SDK's **Test Hardware** utility can check individual motors before field measurements are available: Driver Station **Settings → Utility OpModes → Test Hardware**. Follow its on-screen controls. Unlike these TeleOps, releasing RB in that utility does not zero a motor; apply zero or press Stop before changing devices. [FTC utility instructions](https://ftc-docs.firstinspires.org/en/latest/utility_opmodes/index.html).
 
@@ -358,7 +356,7 @@ The route from each start is initially a **straight line** to its alliance's sho
 4. Use **G1 D-pad left/right** to select Red Right, Red Left, Blue Right, or Blue Left. Read the setup/calibration status. Place the robot at that exact start and heading and load the intended balls.
 5. Press Play. The selection locks and the robot follows its route. If required measurements, Foresight, or a valid shot for either shooter are missing, it stays stopped and reports the reason.
 
-At the destination, Pedro holds the robot in position while the pollen hood/flywheel spin up. The routine waits until position, aim, motion, and RPM remain within tolerance, opens the pollen gate, waits for the gate to rotate, then feeds. Next it closes pollen, stops that flywheel, turns toward the nectar aim point while holding the same X/Y, and repeats for nectar. Both feed motors and transfer servos run during either feed period; only the active shooter's gate opens.
+At the destination, Pedro holds the robot in position while the pollen hood/flywheel spin up. The routine waits until position, aim, motion, and RPM remain within tolerance, opens the pollen gate, waits for the gate to rotate, then feeds. Next it closes pollen, stops that flywheel, turns toward the nectar aim point while holding the same X/Y, and repeats for nectar. The shared intake/transfer motor runs during either feed period; only the active shooter's gate opens.
 
 If aim, speed, position, or RPM falls out of tolerance, feeding pauses and the gate closes. Once ready again, it repeats the settling/gate delay and resumes the remaining feed time. After both feed periods finish, all motor/feed commands stop and both gates close. Driver Station Stop, a timeout, or invalid odometry/shot geometry also stops the routine.
 
@@ -414,7 +412,7 @@ Shooting Auto uses `Constants.create(hardwareMap)` for paths and position holdin
 | Distance changes incorrectly or aim points away from the hive | Pinpoint directions/offsets, selected start, heading, and field units. Recheck with Template TeleOp. |
 | No valid shot | Shooter dimensions, angle endpoints, target height, and RPM limit. A target at the launch point or beyond the configured capability is rejected. |
 | RT feeds before the wheel is ready | Expected behavior. Pre-spin with RB and watch RPM before pressing RT. |
-| One shooter is selected but both feed paths run | Expected behavior: intake and transfer deliberately run together. |
+| One shooter is selected but both feed paths run | Expected behavior: one shared motor drives the intake and both transfers together. |
 | Hood does not move while only aiming | Hood commands are applied with G2 RB or RT for a valid shot. G1 LB only turns the chassis. |
 | A constant change has no effect | Redeploy, and check whether generated values in `Constants.java` replaced references to `RobotConstants`. |
 
@@ -434,12 +432,12 @@ Most robot work belongs under `TeamCode/src/main/java/org/firstinspires/ftc/team
 | [TurretCalibration.java][turret-calibration] | Fits launch angles, k, and horizontal mounting angle from successful shots. |
 | [ShooterCalibrationStore.java][calibration-store] | Saves/loads per-shooter calibration and detects changes to source geometry. |
 | [HardwareNames.java][hardware-names] | Hardware configuration names. |
-| [RobotConstants.java][robot-constants] | Feed directions/powers, manual-drive limits, chassis aim settings, and initial odometry defaults. |
+| [RobotConstants.java][robot-constants] | Shared feed motor direction/power, manual-drive limits, chassis aim settings, and initial odometry defaults. |
 | [FieldConfig.java][field-config] | Four starting poses, two alliance shooting positions, and fixed red/blue hive aim points. |
 | [ShooterConfig.java][shooter-config] | Separate pollen/nectar geometry, hood mapping, encoder/gearing data, RPM limits, and k. |
 | [Turret.java][turret] | One flywheel, hood, and blocking gate; instantiated once per ball type. |
 | [ShooterMath.java][shooter-math] | Shot geometry, projectile equations, and unit/speed conversions. |
-| [IntakeTransfer.java][intake-transfer] | Both feed motors and the paired transfer servos. |
+| [IntakeTransfer.java][intake-transfer] | The shared intake/transfer motor. |
 | [pedroPathing/Constants.java][pedro-constants] | Active Pedro drivetrain, localizer, and optional Foresight configurations. |
 | [pedroPathing/Tuning.java][tuning] | Registers the three AutoTune calibration procedures. |
 | [PedroMecanumDrive.java][drive] | Shared Pedro manual-drive wrapper. |

@@ -33,17 +33,15 @@ same alliance.
 | Hold gamepad 2 right bumper | Set selected hood angle and spin selected flywheel |
 | Hold gamepad 2 left bumper | Run intake and pollen transfer together |
 | Hold gamepad 2 right trigger | Spin selected flywheel and run both intake and transfer to feed |
-| Hold gamepad 2 X | Reverse intake, transfer, and transfer servos; stop flywheels |
-| Release gamepad 2 bumpers, trigger, and X | Stop flywheel, intake, transfer, and transfer servos |
+| Hold gamepad 2 X | Reverse the shared intake/transfer motor; stop flywheels |
+| Release gamepad 2 bumpers, trigger, and X | Stop flywheel and shared intake/transfer motor |
 
 Only the selected shooter opens its blocking gate on a valid RT shoot command. Intake-only
 and RB-only spin-up keep both gates closed. Releasing RT, reversing, an invalid shot, or
-Stop closes the gates. Selecting the other shooter closes the previous gate and stops its flywheel. Stop stops both flywheels, both feed
-motors, both transfer servos, and the drive. `IntakeTransfer` owns the two feed motors and
-the two continuous-rotation servos. The intake feeds nectar; the separate transfer feeds
-pollen. Both motors run during intake and shooting regardless of which shooter is selected.
-The pollen transfer servos run in opposite directions whenever its motor is commanded to run,
-and both reverse with the motor. X takes priority over intake and shooting.
+Stop closes the gates. Selecting the other shooter closes the previous gate and stops its flywheel. Stop stops both flywheels, the shared intake/transfer motor, and the drive.
+`IntakeTransfer` owns one motor, `intake`, which drives the intake and both pollen/nectar
+transfers. This motor runs during intake and shooting regardless of which shooter is selected.
+X reverses the shared motor and takes priority over intake and shooting.
 
 Hold RB to spin up, wait for the chassis and hood to settle and measured RPM to reach the
 command, then hold RT to feed. RT also spins up the selected flywheel if RB is released.
@@ -113,26 +111,21 @@ types so encoder velocity control has appropriate SDK motor parameters:
 | Pollen blocking gate | Positional servo | `gatePollen` |
 | Nectar blocking gate | Positional servo | `gateNectar` |
 | Nectar hood | Positional servo | `hoodNectar` |
-| Intake / nectar feeder | Motor | `intakeMain` |
-| Pollen transfer | Motor | `intakeSmall` |
-| Pollen transfer left | Continuous-rotation servo | `pollenTransferLeft` |
-| Pollen transfer right | Continuous-rotation servo | `pollenTransferRight` |
+| Shared intake and pollen/nectar transfers | Motor | `intake` |
 | Drive | Four motors | `leftFront`, `rightFront`, `leftBack`, `rightBack` |
 | Odometry | goBILDA Pinpoint | `pinpoint` |
 
 Names live in `config/HardwareNames.java`. Servo ports must be assigned on the Robot Controller;
 source code names do not create a controller hardware configuration.
 
-Set both transfer servos to continuous-rotation mode/type (not positional hood/gate servos).
 Set `gateClosedPosition` and `gateOpenPosition` separately for `POLLEN` and `NECTAR` in
 ShooterConfig. The supplied 0.0/0.5 positions are examples: use Test Hardware to find the
 blocking and clear positions before INIT, which commands both gates closed. Saved shot
 calibration does not override these positions. In Turret Tuner, the selected gate opens
 only when its stationary/RPM check permits feeding; Stop always commands both gates closed.
-In `RobotConstants.java`, adjust `INTAKE_DIRECTION` and `POLLEN_TRANSFER_DIRECTION` so positive
-power feeds toward the shooters. `TRANSFER_LEFT_SERVO_DIRECTION` sets the left servo direction;
-the right is always the opposite. Tune `INTAKE_POWER`, `POLLEN_TRANSFER_POWER`, and
-`TRANSFER_SERVO_POWER` as magnitudes from 0 to 1 for the mechanism.
+In `RobotConstants.java`, adjust `INTAKE_DIRECTION` so positive power runs the intake and
+both transfers toward the shooters. Tune `INTAKE_POWER` as a magnitude from 0 to 1 for
+the shared motor.
 
 ## Measurements and tuning
 

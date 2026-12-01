@@ -10,10 +10,7 @@ public final class HardwareNames {
     public static final String RIGHT_FRONT_DRIVE = "rightFront";
     public static final String LEFT_BACK_DRIVE = "leftBack";
     public static final String RIGHT_BACK_DRIVE = "rightBack";
-    public static final String INTAKE_MAIN = "intakeMain"; // Intake and nectar feeder
-    public static final String INTAKE_SMALL = "intakeSmall"; // Pollen transfer motor
-    public static final String POLLEN_TRANSFER_LEFT = "pollenTransferLeft";
-    public static final String POLLEN_TRANSFER_RIGHT = "pollenTransferRight";
+    public static final String INTAKE_MOTOR = "intake"; // Shared intake and pollen/nectar transfers
     public static final String FLYWHEEL_N = "flywheelNectar";
     public static final String FLYWHEEL_P = "flywheelPollen";
     public static final String HOOD_N = "hoodNectar";

@@ -85,7 +85,7 @@ public final class SimpleTeleOp extends OpMode {
         boolean spin = (gamepad2.right_bumper || shoot) && !reverse;
         boolean feed = gamepad2.left_bumper || shoot;
         flywheel.setPower(spin ? flywheelPower : 0);
-        // This runs the intake, transfer motor, and opposite-direction CR servos together.
+        // One shared motor runs the intake and both transfers together.
         intakeTransfer.setPower(reverse ? -1 : feed ? 1 : 0);
 
         telemetry.addData("Flywheel", "%s | selected power %.2f", spin ? "Running" : "Stopped", flywheelPower);
