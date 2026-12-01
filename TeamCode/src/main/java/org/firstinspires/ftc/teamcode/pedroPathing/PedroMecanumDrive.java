@@ -6,7 +6,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class PedroMecanumDrive {
-    private final Follower follower;
+    public final Follower follower;
 
     public PedroMecanumDrive(HardwareMap hardwareMap) {
         follower = Constants.createManual(hardwareMap);
