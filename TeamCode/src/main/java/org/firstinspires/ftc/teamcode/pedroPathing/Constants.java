@@ -24,10 +24,10 @@ public final class Constants {
     }
 
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("leftFront");
-        c.frontRightName.set("rightFront");
-        c.backLeftName.set("leftBack");
-        c.backRightName.set("rightBack");
+        c.frontLeftName.set(HardwareNames.LEFT_FRONT_DRIVE);
+        c.frontRightName.set(HardwareNames.RIGHT_FRONT_DRIVE);
+        c.backLeftName.set(HardwareNames.LEFT_BACK_DRIVE);
+        c.backRightName.set(HardwareNames.RIGHT_BACK_DRIVE);
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
@@ -36,7 +36,7 @@ public final class Constants {
     });
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
-        c.name.set("pinpoint");
+        c.name.set(HardwareNames.PINPOINT);
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(-7.633994395338644);
         c.yPodOffset.set(0.9541668478898175);
