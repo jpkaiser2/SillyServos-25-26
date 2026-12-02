@@ -64,8 +64,11 @@ public class Shooter {
     double artillery_multi = artillery ? 1 : -1;
 
     double tangent = (Math.pow(velocity, 2)  +  artillery_multi * Math.sqrt(sqrt_factor)) / (Constant.GRAVITY * distance);
+    
+    double radians = Math.atan(tangent);
+    double degrees = radians * 180 / Math.PI;
 
-    return Math.atan(tangent) * 180 / Math.PI;
+    return degrees; 
   }
 
   public double getTargetHoodAngle(boolean artillery) {
@@ -86,7 +89,8 @@ public class Shooter {
     }
 
     public void setAngle(double degrees) {
-      target_pos = (degrees - Constant.HOOD_BASE_ANGLE) / Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION;
+      double pos = (degrees - Constant.HOOD_BASE_ANGLE) / Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION;
+      target_pos = Math.min(Math.max(pos, 0), 1);
     }
 
     @Override
