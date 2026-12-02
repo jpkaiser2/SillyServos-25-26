@@ -27,6 +27,7 @@ public class Shooter {
   private Follower local;
 
   private Pose3D target;
+  private boolean pose_abs;
   private double lauch_vel;
 
   private Controller flywheelController;
@@ -52,6 +53,12 @@ public class Shooter {
 
   public void setTarget(Pose3D target) {
     this.target = target;
+    this.pose_abs = true;
+  }
+
+  public void setTarget(Pose3D target, boolean absolute) {
+    this.target = target;
+    this.pose_abs = absolute;
   }
 
   public double getHoodAngle(double distance, double height, double velocity, boolean artillery) {
@@ -72,7 +79,7 @@ public class Shooter {
   }
 
   public double getTargetHoodAngle(boolean artillery) {
-    Pose2D current_pose = utils.toFTCPose(this.local.pose());
+    Pose2D current_pose = this.pose_abs ? (new Pose2D(DistanceUnit.METER, 0, 0, AngleUnit.DEGREES, 0)) : (utils.toFTCPose(this.local.pose()));
     Pose2D target_plane_pose = new Pose2D(this.target.getPosition().unit, this.target.getPosition().x, this.target.getPosition().y, AngleUnit.DEGREES, this.target.getOrientation().getYaw(AngleUnit.DEGREES));
     double dist = utils.distance(current_pose, target_plane_pose, DistanceUnit.METER);
     double height = this.target.getPosition().toUnit(DistanceUnit.METER).z;
@@ -162,17 +169,17 @@ public class Shooter {
 
     @Override
     public boolean done() {
-      blocker.setPosition(0.0);
+      return false;
     }
 
     @Override
     public void end(EndCondition endCondition) {
-      // ending code
+      blocker.setPosition(0.0);
     }
 
     @Override
     public Set<Object> requirements() {
-      return Collections.emptySet();
+      return Set.of(blocker);
     }
 
     @Override
@@ -182,17 +189,17 @@ public class Shooter {
 
     @Override
     public InterruptedBehavior interruptedBehavior() {
-      return null;
+      return InterruptedBehavior.SUSPEND;
     }
 
     @Override
     public ConflictBehavior conflictBehavior() {
-      return null;
+      return ConflictBehavior.CANCEL;
     }
 
     @Override
     public BlockedBehavior blockedBehavior() {
-      return null;
+      return BlockedBehavior.CANCEL;
     }
   }
 }
