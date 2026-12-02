@@ -67,9 +67,16 @@ operations or algorithm debug logging. TemplateAuto remains a timed driving exam
 SimpleTeleOp uses standard mecanum motor mixing and does not require Pedro or Pinpoint.
 
 ShootingAuto selects one of four starts, follows a straight path to that alliance's single
+shooting position, and holds there while firing **pollen only**, then stops. Configure the two
+`ShootingPosition` entries in FieldConfig and the timings in AutonomousConfig; follow the
+[current autonomous walkthrough](../README.md#shooting-auto). Nectar and hood servos are disabled.
+
+<!-- Archived two-shooter behavior:
+ShootingAuto selects one of four starts, follows a straight path to that alliance's single
 shooting position, and holds there while firing pollen then nectar. Configure the two
 `ShootingPosition` entries in FieldConfig and the timings in AutonomousConfig; follow the
 [autonomous walkthrough](../README.md#shooting-auto-four-starts-two-shooting-positions).
+-->
 
 ## Shooter setup still required
 

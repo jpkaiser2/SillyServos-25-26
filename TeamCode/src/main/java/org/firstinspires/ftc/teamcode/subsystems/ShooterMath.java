@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+// Current setup: pollen only, fixed launcher, RPM control. Disabled code is retained in comments.
+
 import org.firstinspires.ftc.teamcode.config.ShooterConfig;
 import org.firstinspires.ftc.teamcode.config.FieldConfig;
 
@@ -46,8 +48,10 @@ public final class ShooterMath {
         }
 
         // Equation 21, limited to the actual hood travel.
-        double optimalAngle = Math.PI / 4 + Math.atan2(height, distance) / 2;
-        double angle = Math.max(c.minAngle, Math.min(c.maxAngle, optimalAngle));
+        // double optimalAngle = Math.PI / 4 + Math.atan2(height, distance) / 2;
+        // double angle = Math.max(c.minAngle, Math.min(c.maxAngle, optimalAngle));
+        // Fixed launcher: distance changes RPM, never the physical launch angle.
+        double angle = c.fixedLaunchAngle;
         // Equation 13 also works when the optimal angle is outside the hood's limits.
         double denominator = 2 * Math.pow(Math.cos(angle), 2)
                 * (distance * Math.tan(angle) - height);
@@ -92,20 +96,22 @@ public final class ShooterMath {
         return motorTicksPerSecond * 60 / c.ticksPerMotorRevolution * c.wheelToMotorRatio;
     }
 
-    public static double hoodPosition(double angle, ShooterConfig c) {
-        double fraction = (angle - c.minAngle) / (c.maxAngle - c.minAngle);
-        fraction = Math.max(0, Math.min(1, fraction));
-        return c.servoAtMinAngle + fraction * (c.servoAtMaxAngle - c.servoAtMinAngle);
-    }
+    // public static double hoodPosition(double angle, ShooterConfig c) {
+        // double fraction = (angle - c.minAngle) / (c.maxAngle - c.minAngle);
+        // fraction = Math.max(0, Math.min(1, fraction));
+        // return c.servoAtMinAngle + fraction * (c.servoAtMaxAngle - c.servoAtMinAngle);
+    // }
 
     private static boolean validConfig(ShooterConfig c) {
         return positive(c.wheelDiameter) && positive(c.rpmCorrection)
                 && positive(c.wheelToMotorRatio) && positive(c.ticksPerMotorRevolution)
                 && positive(c.maxWheelRpm)
-                && c.minAngle > -Math.PI / 2 && c.maxAngle < Math.PI / 2
-                && c.minAngle < c.maxAngle
-                && c.servoAtMinAngle >= 0 && c.servoAtMinAngle <= 1
-                && c.servoAtMaxAngle >= 0 && c.servoAtMaxAngle <= 1;
+                // && c.minAngle > -Math.PI / 2 && c.maxAngle < Math.PI / 2
+                // && c.minAngle < c.maxAngle
+                // && c.servoAtMinAngle >= 0 && c.servoAtMinAngle <= 1
+                // && c.servoAtMaxAngle >= 0 && c.servoAtMaxAngle <= 1;
+                && Double.isFinite(c.fixedLaunchAngle)
+                && c.fixedLaunchAngle > 0 && c.fixedLaunchAngle < Math.PI / 2;
     }
 
     private static boolean positive(double value) {

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+// Current setup: pollen only, fixed launcher, RPM control. Disabled code is retained in comments.
+
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,7 +14,7 @@ import org.firstinspires.ftc.teamcode.config.FieldConfig;
 // One flywheel, adjustable hood, and ball-blocking gate. The chassis aims horizontally.
 public final class Turret {
     private final DcMotorEx flywheel;
-    private final Servo hood;
+    // private final Servo hood;
     private final Servo gate;
     private final ShooterConfig config;
     private ShooterMath.Shot shot;
@@ -25,7 +27,7 @@ public final class Turret {
             throw new IllegalArgumentException("Gate positions must be between 0 and 1: " + config.gateName);
         }
         flywheel = hardwareMap.get(DcMotorEx.class, config.flywheelName);
-        hood = hardwareMap.get(Servo.class, config.hoodName);
+        // hood = hardwareMap.get(Servo.class, config.hoodName);
         gate = hardwareMap.get(Servo.class, config.gateName);
         flywheel.setDirection(config.motorDirection);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -42,7 +44,7 @@ public final class Turret {
             stop();
             return;
         }
-        hood.setPosition(ShooterMath.hoodPosition(shot.angle, config));
+        // hood.setPosition(ShooterMath.hoodPosition(shot.angle, config));
         commandedRpm = shot.wheelRpm;
         flywheel.setVelocity(ShooterMath.motorTicksPerSecond(commandedRpm, config));
     }
@@ -52,9 +54,11 @@ public final class Turret {
     }
 
     // Direct hood/RPM control for calibration. The operator must explicitly hold its control.
-    public boolean tune(double hoodPosition, double wheelRpm) {
-        if (!Double.isFinite(hoodPosition) || hoodPosition < 0 || hoodPosition > 1
-                || !Double.isFinite(wheelRpm) || wheelRpm < 0
+    // public boolean tune(double hoodPosition, double wheelRpm) {
+        // if (!Double.isFinite(hoodPosition) || hoodPosition < 0 || hoodPosition > 1
+                // || !Double.isFinite(wheelRpm) || wheelRpm < 0
+    public boolean tune(double wheelRpm) {
+        if (!Double.isFinite(wheelRpm) || wheelRpm < 0
                 || !Double.isFinite(config.maxWheelRpm) || wheelRpm > config.maxWheelRpm
                 || !Double.isFinite(config.wheelToMotorRatio) || config.wheelToMotorRatio <= 0
                 || !Double.isFinite(config.ticksPerMotorRevolution)
@@ -62,7 +66,7 @@ public final class Turret {
             stop();
             return false;
         }
-        hood.setPosition(hoodPosition);
+        // hood.setPosition(hoodPosition);
         commandedRpm = wheelRpm;
         if (wheelRpm == 0) stop();
         else flywheel.setVelocity(ShooterMath.motorTicksPerSecond(wheelRpm, config));

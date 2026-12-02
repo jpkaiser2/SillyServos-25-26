@@ -1,5 +1,117 @@
 # Silly Servos robot code
 
+FTC BIOBUZZ robot code using FTC SDK 12.0.0, Pedro Pathing 3.0.2, and Pedro AutoTune 1.0.3.
+
+## Current robot setup: pollen only, RPM control
+
+**Nectar and both hood servos are disabled throughout the team code.** Their original code is commented out for later restoration. The pollen launcher has a fixed physical launch angle, currently estimated at **70° above horizontal** in `ShooterConfig.POLLEN.fixedLaunchAngle`. Automatic shooting changes flywheel RPM with distance; it never commands a launch-angle servo. Keep the launcher mechanically fixed at the calibrated angle.
+
+Pollen's blocking gate remains active in Fixed Speed TeleOp, Shooter TeleOp, Turret Tuner, and Shooting Auto. The single motor named **`intake`** still runs the intake and both transfer paths together; software cannot separate those mechanically coupled paths. No nectar motor, nectar gate, or hood servo is mapped or commanded by the team's OpModes.
+
+### Hardware needed
+
+| Hardware | Configuration name |
+| --- | --- |
+| Four drive motors | `leftFront`, `rightFront`, `leftBack`, `rightBack` |
+| Pollen flywheel with working encoder | `flywheelPollen` |
+| Shared intake/transfer motor | `intake` |
+| Pollen blocking gate (except Simple TeleOp) | `gatePollen` |
+| Pinpoint (except Simple TeleOp) | `pinpoint` |
+
+Names are case-sensitive. Assign actual ports and motor types in the Robot Controller configuration. Gate positions remain in `ShooterConfig`; the current pollen values are closed **0.0**, open **1.0**. Existing team geometry settings are retained; verify launch height, wheel diameter, encoder resolution, gearing, and mounting offsets against the robot.
+
+### Fixed Speed TeleOp: field-centric match controls for either alliance
+
+Select **Fixed Speed TeleOp**, INIT, then Play. Driving is always **field-centric**, with manual aiming and no alliance/start selection or auto-aim. **Face the robot in the direction you want stick-forward to mean before pressing Play**; that heading becomes field-forward for the run. Translation stays aligned to that direction as the robot turns. This works on either alliance without field coordinates or saved shooter calibration.
+
+The flywheel uses fixed encoder velocity at **`ShooterConfig.POLLEN.maxWheelRpm` (currently 5000 wheel RPM)**.
+
+| Control | Action |
+| --- | --- |
+| G1 left stick | Drive/strafe relative to the heading established at Play |
+| G1 right stick | Turn and aim manually |
+| Hold G2 RB | Spin pollen at the fixed maximum configured RPM |
+| Hold G2 LB | Run intake/transfer; also open the gate if the flywheel is commanded on |
+| Hold G2 RB + LB, or RT | Spin, open the gate, and feed pollen |
+| Hold G2 X | Reverse intake/transfer, stop pollen, and close its gate immediately; overrides RB/RT/LB |
+| Release G2 controls | Stop flywheel and intake/transfer; an opened gate closes after the five-second delay |
+| Driver Station Stop | Immediately stop all motors and close the gate |
+
+The gate starts closed. Intake alone and initial spin-up alone do not open it. Once spin and forward feed are requested together, it opens and stays open, including when intake is released. **Five seconds after the flywheel is commanded off**, it closes automatically. This countdown starts when RB/RT spin is released, not when encoder RPM reaches zero; the wheel may coast. Restarting spin cancels the countdown, and the next stop begins a new five-second countdown. Intake alone does not reset the timer. Reverse and Driver Station Stop close the gate immediately.
+
+G1 LB and D-pad have no function. G2 A/B and D-pad do not change the shooter. Required hardware: four drive motors, **Pinpoint**, `flywheelPollen` with its encoder, `gatePollen`, and `intake`. Nectar and hood servos remain disabled.
+
+**Hold RB to spin up, then add LB or RT to feed.** Feeding does not wait for measured RPM to settle. Telemetry shows commanded/measured RPM, gate state, intake direction, and the gate-close countdown. Choose the shooting distance manually; fixed RPM does not compensate for distance.
+
+### Shooter TeleOp
+
+Before Play, use **G1 D-pad left/right** to select the actual start. The selected start and alliance pollen target must be measured in `FieldConfig`. Saved fixed-launcher calibration loads at INIT.
+
+| Control | Action |
+| --- | --- |
+| G1 sticks | Drive/strafe/turn using the configured Pedro drive mode |
+| Hold G1 LB | Stop translation and aim the chassis at the pollen target |
+| Hold G2 RB | Spin up pollen to the calculated RPM |
+| Hold G2 RT | Spin up, open the pollen gate, and feed when the calculated shot is valid |
+| Hold G2 LB | Run intake/transfer; does not spin up the flywheel |
+| Hold G2 X | Reverse intake/transfer, stop the flywheel, close the gate |
+| G2 A/B | Disabled; pollen is always selected |
+| Release controls / Stop | Stop feeding and flywheel commands; close the pollen gate |
+
+RT feeds immediately on a valid shot. Stop driving, aim, and let measured RPM settle before feeding. Geometry that cannot reach the hive at the fixed angle, or that requires more than `maxWheelRpm`, produces **No valid shot** and prevents RT feeding. LB intake remains available.
+
+### Simple TeleOp
+
+Simple TeleOp uses robot-centric mecanum drive and **manual encoder RPM control**. It needs no Pedro/Pinpoint, field measurements, saved calibration, hood, or gate. The flywheel now requires its encoder.
+
+G2 D-pad up/down adjusts wheel RPM by **50**, starting at **1500** (limited by `maxWheelRpm`). RB spins up, RT spins and feeds if the selected RPM is positive, LB intakes, and X reverses intake while stopping the flywheel. A/B and D-pad left/right have no shooter function. Telemetry shows selected and measured RPM. There is no automatic RPM-settling check before RT feeds.
+
+### Turret Tuner: two hits at one fixed launch angle
+
+Tune Pedro first; see [Pedro setup](docs/PEDRO_SETUP.md). No field starting positions are needed for this tuner.
+
+1. Mark the floor directly below a practice target. Place the odometry reference over that mark, INIT, then Play to establish local `(0, 0)`.
+2. Drive away. Select **Height** using G2 D-pad left/right, then up/down to enter the target height **above the ball exit**, in inches. Use at least 6 inches; the initial 24 inches is only a placeholder.
+3. Select **RPM**, adjust with G2 up/down (50 RPM steps), and aim manually. Hold RB, wait for READY, then add RT to feed. The robot must be stationary and measured RPM settled. RT alone does not shoot.
+4. After a successful hit, release RT and press **G2 Y**. Move at least **12 inches nearer or farther**, keep the physical launcher fixed, adjust only RPM, and record a second successful hit.
+5. The tuner estimates the fixed launch angle, RPM correction `k`, and horizontal mounting offset from those two observations. It enters Verify; check shots at several other distances. **G1 LB** aims in Verify; **G1 Y** switches Manual/Verify. Select `k` and use up/down for 1% corrections in Verify.
+6. Release spin/feed/reverse controls and press **G2 Start** to save. **G2 Back** undoes an observation; **Back + Start** removes only the current fixed-launcher profile. G2 LB and A/B are disabled.
+
+New profiles use **`SillyServosFixedShooterCalibration.json`** on the Robot Controller. The old `SillyServosShooterCalibration.json` hood/nectar profiles are preserved and are not loaded or overwritten. Saved fixed angle, `k`, and heading offset override their source defaults; remove the fixed profile to return to the 70° estimate. A physical launcher-angle change requires retuning. The tuner estimates geometry; it does not move the launcher.
+
+### Simple Pollen Auto: drive, spin up, unload
+
+Select **Simple Pollen Auto** for a short Pedro **Ivy command sequence** at a fixed shooting speed:
+
+1. Follow a straight path in **field coordinates** to the robot's shooting position in front of the hive. Keep the starting heading throughout the route and shot.
+2. Hold that pose and spin pollen at the configured maximum wheel RPM (currently **5000**) for **3 seconds**, with the gate closed and intake stopped.
+3. Open the pollen gate and allow **0.25 seconds** for it to move clear.
+4. Run intake/transfer forward for **10 seconds**, with the flywheel running and Pedro holding the shooting pose.
+5. Stop all motors and close the gate.
+
+**Before running:** fill in `START_X_INCHES`, `START_Y_INCHES`, `SHOOT_X_INCHES`, `SHOOT_Y_INCHES`, and `HEADING_DEGREES` at the top of [SimplePollenAuto.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/auto/SimplePollenAuto.java). They are deliberately unmeasured (`Double.NaN`) until the route is measured; INIT reports the missing setup and Play will not move the robot. There is only **one heading**, shared by start and destination. Use Pedro field inches and degrees: 0° faces +X, 90° faces +Y. Set the destination to the robot's odometry-reference position at a tested shooting distance, not the hive coordinates.
+
+Ivy **1.1.1** is included through `com.pedropathing.ivy:pedro` in `build.dependencies.gradle`. The routine uses Ivy `follow`, `hold`, `waitUntil`, and `waitMs` commands in one `sequential` group. The OpMode updates Pedro and the Ivy scheduler each loop, and cancels the sequence before shutting down on Stop or a fault. See [Ivy's official installation guide](https://pedropathing.com/docs/ivy).
+
+This uses the tuned Pedro/Foresight settings in `Constants.java` and needs the drive motors, Pinpoint, pollen flywheel/encoder, pollen gate, and `intake`. It does not use nectar, hood servos, saved shot calibration, or distance-based RPM. The path is straight; choose coordinates with a clear route. Use the appropriate field coordinates for the alliance being played.
+
+The robot must arrive within 1 inch and 3° and settle before spinning up. Travel times out after 12 seconds. Invalid odometry, losing the shooting position by more than 2 inches or 6°, or Driver Station Stop aborts the routine and stops outputs. The 3-second spin-up is a timed wait, not a measured-RPM interlock. Ten seconds is the requested unloading time; there is no sensor that counts remaining pollen. Timing constants are beside the pose settings in the new file.
+
+### Shooting Auto
+
+The routine selects one of four starts, drives to its alliance's shooting position, settles position/aim/RPM, opens the pollen gate, waits for it to clear, and feeds pollen. **It stops after pollen; there is no nectar phase.** Readiness loss pauses feeding and closes the gate; Stop/timeouts stop outputs.
+
+Set measured starts and shooting positions in `FieldConfig`, verify the pollen hive target, tune Pedro/Foresight, and check the straight route is clear. `AutonomousConfig.POLLEN_FEED_SECONDS` controls actual feed time. Other timeout, gate-delay, and readiness settings remain active.
+
+### Build and deploy
+
+Open the repository in Android Studio, sync Gradle, then build/install the TeamCode app on the Robot Controller. Redeploy after source edits. Calibration saves take effect at the next INIT without rebuilding. See [field coordinates](docs/FIELD_COORDINATES.md), [Pedro setup](docs/PEDRO_SETUP.md), and [current shooter reference](docs/SHOOTERS.md).
+
+The earlier two-shooter/adjustable-hood guide is preserved below as an HTML comment for restoration; it does not describe the active code.
+
+<!-- ARCHIVED: two-shooter / adjustable-hood setup, currently inactive.
+# Silly Servos robot code
+
 FTC robot software for driving, collecting balls, and shooting **pollen** and **nectar** into their alliance's hives. The project uses **FTC SDK 12.0.0**, **Pedro Pathing 3.0.2**, and **Pedro AutoTune 1.0.3**.
 
 For manual operation without odometry, use **[Simple TeleOp](#simple-teleop-no-pedro-or-pinpoint)**.
@@ -468,3 +580,5 @@ For deeper reference, see [shooter configuration and equations](docs/SHOOTERS.md
 [shooting-auto]: TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/auto/ShootingAuto.java
 [auto-config]: TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/AutonomousConfig.java
 [timed-shot]: TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/TimedShot.java
+
+-->

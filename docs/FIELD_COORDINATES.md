@@ -1,5 +1,7 @@
 # BIOBUZZ hive coordinates
 
+**Current setup:** only the pollen target is active; nectar code is commented out. These hive coordinates are unchanged.
+
 `FieldConfig` supplies both Shooter TeleOp and Shooting Auto with these nominal aim
 points, in inches. Pollen and nectar use the same upward-facing cell for each alliance.
 

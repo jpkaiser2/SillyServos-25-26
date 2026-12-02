@@ -44,12 +44,12 @@ public final class FieldConfig {
 
         public final ShootingPosition shootingPosition;
         public final Target pollenHive;
-        public final Target nectarHive;
+        // public final Target nectarHive;
 
         Alliance(ShootingPosition shootingPosition, Target upwardCell) {
             this.shootingPosition = shootingPosition;
             this.pollenHive = upwardCell;
-            this.nectarHive = upwardCell;
+            // this.nectarHive = upwardCell;
         }
     }
 

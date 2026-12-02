@@ -27,9 +27,6 @@ android {
     lint {
         targetSdk 28
     }
-    testOptions {
-        targetSdk 28
-    }
 }
 
 apply from: '../build.dependencies.gradle'

@@ -1,3 +1,24 @@
+# Pollen shooter with fixed launcher
+
+The active robot uses pollen only, with an approximately **70° fixed physical launch angle**. All nectar hardware and hood-servo code is commented out. Pollen's flywheel and blocking gate remain active. See the [current README](../README.md) for the driver controls, required hardware, and two-hit calibration procedure.
+
+`ShooterConfig.fixedLaunchAngle` is in radians. `ShooterMath.solve` uses that fixed value for every distance and solves only for speed/RPM:
+
+```text
+angle = fixedLaunchAngle
+speed = sqrt(9.81 * distance² / (2 * cos(angle)² * (distance * tan(angle) - height)))
+wheelRPM = 60 * rpmCorrection * speed / (PI * wheelDiameter)
+```
+
+Distance/height are meters; height is the target height minus the launch height. An invalid fixed angle, unreachable target, or excessive requested RPM rejects the shot. Chassis aiming still uses position and horizontal mounting offset. A launch angle may be displayed or calibrated as a physical measurement; no OpMode moves a hood servo.
+
+Turret Tuner now records **two successful shots at one fixed launcher position**, separated by at least 12 inches in distance, with a target at least 6 inches above the exit. It estimates fixed angle, speed correction, and horizontal aim offset, then offers Verify mode. Calibration requires no angle-servo positions. A saved profile overrides the 70° source estimate.
+
+Fixed-launcher profiles are stored separately in `SillyServosFixedShooterCalibration.json`. The original hood and nectar calibration file is left intact. Shooter TeleOp and Shooting Auto load only the pollen fixed-launcher profile. Simple TeleOp uses manually selected wheel RPM and the source encoder/gearing settings.
+
+The original guide is preserved below as an HTML comment for later restoration.
+
+<!-- ARCHIVED: two-shooter / adjustable-hood reference, currently inactive.
 # Pollen and nectar shooters
 
 For guided calibration with minimal measuring, use **Turret Tuner** and follow the
@@ -182,3 +203,5 @@ non-finite, unreachable, or over-RPM-limit shot stops the flywheel and reports n
 it does not silently reduce RPM and miss the calculated trajectory. `Turret` converts Pedro
 inches to meters once before calling the math.
 
+
+-->

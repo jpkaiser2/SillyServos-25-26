@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 
 // Timed forward drive using only the four drive motors. No Pedro or odometry.
-@Autonomous(name = "autoForward", group = "Silly Servos")
+@Autonomous(name = "Move Forward", group = "Silly Servos")
 public final class AutoForward extends LinearOpMode {
     private static final double DRIVE_POWER = 0.3;
     // Starting estimate only: tune on the robot until it travels about 12 inches.

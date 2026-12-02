@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+
+// Current setup: pollen only, fixed launcher, RPM control. Disabled code is retained in comments.
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
@@ -20,16 +24,22 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import static com.pedropathing.api.Paths.line;
 
 // Four selectable starts -> one alliance shooting location -> pollen -> nectar -> stop.
+@Disabled
 @Autonomous(name = "Shooting Auto", group = "Silly Servos")
 public final class ShootingAuto extends OpMode {
-    private enum State { INIT, DRIVE, POLLEN, NECTAR, DONE, ABORTED }
+    // private enum State { INIT, DRIVE, POLLEN, NECTAR, DONE, ABORTED }
+    private enum State { INIT, DRIVE, POLLEN, DONE, ABORTED }
 
     private final FieldConfig.StartPosition[] starts = FieldConfig.StartPosition.values();
     private final ElapsedTime clock = new ElapsedTime();
-    private final Turret[] turrets = new Turret[2];
-    private final ShooterConfig[] settings = new ShooterConfig[2];
-    private final String[] calibration = new String[2];
-    private final Pose[] aimPoses = new Pose[2];
+    // private final Turret[] turrets = new Turret[2];
+    // private final ShooterConfig[] settings = new ShooterConfig[2];
+    // private final String[] calibration = new String[2];
+    // private final Pose[] aimPoses = new Pose[2];
+    private final Turret[] turrets = new Turret[1];
+    private final ShooterConfig[] settings = new ShooterConfig[1];
+    private final String[] calibration = new String[1];
+    private final Pose[] aimPoses = new Pose[1];
     private Follower follower;
     private IntakeTransfer intakeTransfer;
     private FieldConfig.Alliance alliance;
@@ -44,7 +54,8 @@ public final class ShootingAuto extends OpMode {
     public void init() {
         AutonomousConfig.validate();
         intakeTransfer = new IntakeTransfer(hardwareMap);
-        ShooterConfig[] defaults = {ShooterConfig.POLLEN, ShooterConfig.NECTAR};
+        // ShooterConfig[] defaults = {ShooterConfig.POLLEN, ShooterConfig.NECTAR};
+        ShooterConfig[] defaults = {ShooterConfig.POLLEN};
         for (int i = 0; i < turrets.length; i++) {
             ShooterCalibrationStore.Loaded loaded = ShooterCalibrationStore.load(defaults[i]);
             settings[i] = loaded.config;
@@ -67,19 +78,22 @@ public final class ShootingAuto extends OpMode {
 
     private void showSelection() {
         FieldConfig.StartPosition start = starts[startIndex];
-        telemetry.addLine("G1 D-pad left/right: select start. At Play: drive, shoot POLLEN, then NECTAR.");
+        // telemetry.addLine("G1 D-pad left/right: select start. At Play: drive, shoot POLLEN, then NECTAR.");
+        telemetry.addLine("G1 D-pad left/right: select start. At Play: drive, shoot POLLEN, then stop.");
         telemetry.addData("Start / alliance", "%s / %s", start.label, start.alliance);
         telemetry.addData("Start measured", start.isMeasured());
         telemetry.addData("Alliance shooting position measured", start.alliance.shootingPosition.isMeasured());
-        telemetry.addData("Pollen / nectar hive measured", "%s / %s",
-                start.alliance.pollenHive.isMeasured(), start.alliance.nectarHive.isMeasured());
+        // telemetry.addData("Pollen / nectar hive measured", "%s / %s",
+                // start.alliance.pollenHive.isMeasured(), start.alliance.nectarHive.isMeasured());
+        telemetry.addData("Pollen hive measured", start.alliance.pollenHive.isMeasured());
         telemetry.addData("Shooting robot XY (in)", "%.1f, %.1f",
                 start.alliance.shootingPosition.xInches, start.alliance.shootingPosition.yInches);
         telemetry.addData("Foresight configured", Constants.foresightConfig != null);
         telemetry.addData("Pollen calibration", calibration[0]);
-        telemetry.addData("Nectar calibration", calibration[1]);
-        telemetry.addData("Feed seconds: pollen / nectar", "%.1f / %.1f",
-                AutonomousConfig.POLLEN_FEED_SECONDS, AutonomousConfig.NECTAR_FEED_SECONDS);
+        // telemetry.addData("Nectar calibration", calibration[1]);
+        // telemetry.addData("Feed seconds: pollen / nectar", "%.1f / %.1f",
+                // AutonomousConfig.POLLEN_FEED_SECONDS, AutonomousConfig.NECTAR_FEED_SECONDS);
+        telemetry.addData("Pollen feed seconds", AutonomousConfig.POLLEN_FEED_SECONDS);
         String problem = configurationProblem();
         telemetry.addData("Setup", problem == null ? "Ready: verify the straight route is clear." : problem);
         telemetry.addLine("Keep still during Pinpoint initialization; place robot at the selected start/heading.");
@@ -90,14 +104,17 @@ public final class ShootingAuto extends OpMode {
         FieldConfig.StartPosition start = starts[startIndex];
         if (!start.isMeasured()) return "Enter the selected start in FieldConfig.";
         if (!start.alliance.shootingPosition.isMeasured()) return "Enter this alliance's ShootingPosition in FieldConfig.";
-        if (!start.alliance.pollenHive.isMeasured() || !start.alliance.nectarHive.isMeasured()) {
-            return "Enter both fixed hive aim points for this alliance in FieldConfig.";
+        // if (!start.alliance.pollenHive.isMeasured() || !start.alliance.nectarHive.isMeasured()) {
+            // return "Enter both fixed hive aim points for this alliance in FieldConfig.";
+        if (!start.alliance.pollenHive.isMeasured()) {
+            return "Enter the pollen hive aim point for this alliance in FieldConfig.";
         }
         if (follower == null) return "Tune Foresight and set Constants.foresightConfig, then re-INIT.";
         for (int i = 0; i < turrets.length; i++) {
             Pose aim = aimPose(start.alliance, i);
             if (!finitePose(aim) || solve(aim, start.alliance, i) == null) {
-                return "No valid " + (i == 0 ? "pollen" : "nectar") + " shot from this shooting position. Check calibration/geometry/RPM limit.";
+                // return "No valid " + (i == 0 ? "pollen" : "nectar") + " shot from this shooting position. Check calibration/geometry/RPM limit.";
+                return "No valid pollen shot from this shooting position. Check fixed angle/calibration/geometry/RPM limit.";
             }
         }
         return null;
@@ -117,7 +134,8 @@ public final class ShootingAuto extends OpMode {
     }
 
     private FieldConfig.Target target(FieldConfig.Alliance selectedAlliance, int shooter) {
-        return shooter == 0 ? selectedAlliance.pollenHive : selectedAlliance.nectarHive;
+        // return shooter == 0 ? selectedAlliance.pollenHive : selectedAlliance.nectarHive;
+        return selectedAlliance.pollenHive;
     }
 
     @Override
@@ -130,7 +148,7 @@ public final class ShootingAuto extends OpMode {
         alliance = starts[startIndex].alliance;
         Pose start = starts[startIndex].toPedroPose();
         aimPoses[0] = aimPose(alliance, 0);
-        aimPoses[1] = aimPose(alliance, 1);
+        // aimPoses[1] = aimPose(alliance, 1);
         follower.setPose(start);
         follower.update();
         clock.reset();
@@ -178,7 +196,8 @@ public final class ShootingAuto extends OpMode {
                 beginShot(0);
             }
         } else {
-            updateShot(state == State.POLLEN ? 0 : 1, pose, velocity);
+            // updateShot(state == State.POLLEN ? 0 : 1, pose, velocity);
+            updateShot(0, pose, velocity);
         }
         showStatus();
     }
@@ -187,10 +206,13 @@ public final class ShootingAuto extends OpMode {
         stopMechanisms();
         follower.drivetrain.stop();
         follower.hold(aimPoses[shooter]);
-        state = shooter == 0 ? State.POLLEN : State.NECTAR;
+        // state = shooter == 0 ? State.POLLEN : State.NECTAR;
+        state = State.POLLEN;
         phaseStarted = clock.seconds();
+        // shotTimer = new TimedShot(AutonomousConfig.READY_SETTLE_SECONDS, AutonomousConfig.GATE_OPEN_SECONDS,
+                // shooter == 0 ? AutonomousConfig.POLLEN_FEED_SECONDS : AutonomousConfig.NECTAR_FEED_SECONDS);
         shotTimer = new TimedShot(AutonomousConfig.READY_SETTLE_SECONDS, AutonomousConfig.GATE_OPEN_SECONDS,
-                shooter == 0 ? AutonomousConfig.POLLEN_FEED_SECONDS : AutonomousConfig.NECTAR_FEED_SECONDS);
+                AutonomousConfig.POLLEN_FEED_SECONDS);
         message = "Holding position and settling " + state + " aim/RPM.";
     }
 
@@ -200,7 +222,7 @@ public final class ShootingAuto extends OpMode {
             return;
         }
         Turret active = turrets[shooter];
-        turrets[1 - shooter].stop();
+        // turrets[1 - shooter].stop();
         active.update(pose, target(alliance, shooter), true);
         ShooterMath.Shot shot = active.getShot();
         if (shot == null) {
@@ -219,12 +241,15 @@ public final class ShootingAuto extends OpMode {
         message = shotTimer.isFeeding() ? "Feeding " + state + "."
                 : shotTimer.isGateOpen() ? "Waiting for gate to open." : "Waiting for stable position, aim and RPM.";
         if (shotTimer.isComplete()) {
-            if (shooter == 0) beginShot(1);
-            else {
-                state = State.DONE;
-                message = "Finished pollen and nectar feed periods. All outputs stopped; gates closed.";
-                stopOutputs();
-            }
+            // if (shooter == 0) beginShot(1);
+            // else {
+                // state = State.DONE;
+                // message = "Finished pollen and nectar feed periods. All outputs stopped; gates closed.";
+                // stopOutputs();
+            // }
+            state = State.DONE;
+            message = "Finished pollen feed period. All outputs stopped; pollen gate closed.";
+            stopOutputs();
         }
     }
 
@@ -259,7 +284,8 @@ public final class ShootingAuto extends OpMode {
             if (alliance != null) telemetry.addData("Shooting position error (in)", "%.2f", positionError(pose));
         }
         for (int i = 0; i < turrets.length; i++) {
-            if (turrets[i] != null) telemetry.addData(i == 0 ? "Pollen RPM / gate" : "Nectar RPM / gate",
+            // if (turrets[i] != null) telemetry.addData(i == 0 ? "Pollen RPM / gate" : "Nectar RPM / gate",
+            if (turrets[i] != null) telemetry.addData("Pollen RPM / gate",
                     "%.0f commanded / %.0f measured / %s", turrets[i].getCommandedRpm(),
                     turrets[i].getMeasuredRpm(), turrets[i].isGateOpen() ? "Open" : "Closed");
         }

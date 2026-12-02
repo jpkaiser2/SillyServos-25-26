@@ -11,7 +11,7 @@ public final class AutonomousConfig {
 
     // Actual time feeding; there is no ball-count sensor. Adjust to the loaded balls/mechanism.
     public static final double POLLEN_FEED_SECONDS = 2;
-    public static final double NECTAR_FEED_SECONDS = 2;
+    // public static final double NECTAR_FEED_SECONDS = 2;
     public static final double READY_SETTLE_SECONDS = 0.5;
     public static final double GATE_OPEN_SECONDS = 0.25; // Wait for the gate before starting the feeders.
 
@@ -24,7 +24,8 @@ public final class AutonomousConfig {
 
     public static void validate() {
         for (double value : new double[]{MAX_PATH_SPEED_INCHES_PER_SECOND, DRIVE_TIMEOUT_SECONDS,
-                SHOOTER_TIMEOUT_SECONDS, TOTAL_TIMEOUT_SECONDS, POLLEN_FEED_SECONDS, NECTAR_FEED_SECONDS,
+                // SHOOTER_TIMEOUT_SECONDS, TOTAL_TIMEOUT_SECONDS, POLLEN_FEED_SECONDS, NECTAR_FEED_SECONDS,
+                SHOOTER_TIMEOUT_SECONDS, TOTAL_TIMEOUT_SECONDS, POLLEN_FEED_SECONDS,
                 READY_SETTLE_SECONDS, POSITION_TOLERANCE_INCHES, AIM_TOLERANCE_RADIANS,
                 MAX_SHOOT_SPEED_INCHES_PER_SECOND, MAX_SHOOT_TURN_RATE_RADIANS_PER_SECOND,
                 RPM_TOLERANCE_FRACTION, RPM_TOLERANCE_MIN}) {

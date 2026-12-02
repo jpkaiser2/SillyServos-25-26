@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -17,6 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 // TemplateTeleOp drive controls plus independent pollen/nectar shooter control.
 // TEMPORARY MEET SETUP: pollen only. Nectar code is commented out for restoration.
 // To restore both shooters, uncomment the saved lines and remove pollen-only replacements.
+@Disabled
 @TeleOp(name = "Shooter TeleOp", group = "Silly Servos")
 public class ShooterTeleOp extends OpMode {
     private PedroMecanumDrive drive;
@@ -157,14 +160,17 @@ public class ShooterTeleOp extends OpMode {
         // telemetry.addData("Nectar RPM commanded / measured", "%.0f / %.0f",
         //         nectar.getCommandedRpm(), nectar.getMeasuredRpm());
         if (shot == null) {
-            telemetry.addLine("No valid shot: check geometry, hood limits and RPM limit.");
+            // telemetry.addLine("No valid shot: check geometry, hood limits and RPM limit.");
+            telemetry.addLine("No valid shot: check geometry, fixed launch angle and RPM limit.");
         } else {
             telemetry.addData("Launch-to-hive distance (m)", "%.2f", shot.distance);
-            telemetry.addData("Launch angle (deg)", "%.1f", Math.toDegrees(shot.angle));
+            // telemetry.addData("Launch angle (deg)", "%.1f", Math.toDegrees(shot.angle));
+            telemetry.addData("Fixed launch angle (deg)", "%.1f", Math.toDegrees(shot.angle));
             telemetry.addData("Aim error (deg)", "%.1f", Math.toDegrees(shot.headingError));
         }
         telemetry.addLine("G2 LB: intake | RB: spin up | RT: shoot | X: reverse");
-        telemetry.addLine("Spin up with RB, then hold RT once the robot, hood and RPM settle.");
+        // telemetry.addLine("Spin up with RB, then hold RT once the robot, hood and RPM settle.");
+        telemetry.addLine("Spin up with RB, then hold RT once the robot and RPM settle. No hood control.");
         telemetry.update();
     }
 

@@ -13,7 +13,8 @@ import java.nio.charset.StandardCharsets;
 
 // Robot-local calibration. Source geometry stays authoritative; only fitted values are overridden.
 public final class ShooterCalibrationStore {
-    public static final String FILE_NAME = "SillyServosShooterCalibration.json";
+    // public static final String FILE_NAME = "SillyServosShooterCalibration.json";
+    public static final String FILE_NAME = "SillyServosFixedShooterCalibration.json";
 
     private ShooterCalibrationStore() { }
 
@@ -42,14 +43,19 @@ public final class ShooterCalibrationStore {
                     return new Loaded(config, false, "Saved calibration ignored: " + key + " changed. Retune.");
                 }
             }
-            if (!geometry.getString("motorDirection").equals(defaults.motorDirection.name())
-                    || !geometry.getString("hoodName").equals(defaults.hoodName)) {
+            // if (!geometry.getString("motorDirection").equals(defaults.motorDirection.name())
+                    // || !geometry.getString("hoodName").equals(defaults.hoodName)) {
+            if (!geometry.getString("motorDirection").equals(defaults.motorDirection.name())) {
                 return new Loaded(config, false, "Saved calibration ignored: hardware/direction changed. Retune.");
             }
-            config.minAngle = entry.getDouble("minAngle");
-            config.maxAngle = entry.getDouble("maxAngle");
-            config.servoAtMinAngle = entry.getDouble("servoAtMinAngle");
-            config.servoAtMaxAngle = entry.getDouble("servoAtMaxAngle");
+            // config.minAngle = entry.getDouble("minAngle");
+            // config.maxAngle = entry.getDouble("maxAngle");
+            // config.servoAtMinAngle = entry.getDouble("servoAtMinAngle");
+            // config.servoAtMaxAngle = entry.getDouble("servoAtMaxAngle");
+            if (!"fixed-rpm".equals(entry.optString("mode"))) {
+                return new Loaded(config, false, "Calibration ignored: fixed-launcher profile required.");
+            }
+            config.fixedLaunchAngle = entry.getDouble("fixedLaunchAngle");
             config.rpmCorrection = entry.getDouble("rpmCorrection");
             config.headingOffset = entry.getDouble("headingOffset");
             validate(config);
@@ -64,10 +70,12 @@ public final class ShooterCalibrationStore {
         JSONObject root = read();
         JSONObject entry = new JSONObject();
         entry.put("geometry", geometry(config));
-        entry.put("minAngle", config.minAngle);
-        entry.put("maxAngle", config.maxAngle);
-        entry.put("servoAtMinAngle", config.servoAtMinAngle);
-        entry.put("servoAtMaxAngle", config.servoAtMaxAngle);
+        // entry.put("minAngle", config.minAngle);
+        // entry.put("maxAngle", config.maxAngle);
+        // entry.put("servoAtMinAngle", config.servoAtMinAngle);
+        // entry.put("servoAtMaxAngle", config.servoAtMaxAngle);
+        entry.put("mode", "fixed-rpm");
+        entry.put("fixedLaunchAngle", config.fixedLaunchAngle);
         entry.put("rpmCorrection", config.rpmCorrection);
         entry.put("headingOffset", config.headingOffset);
         root.put(config.flywheelName, entry);
@@ -90,7 +98,7 @@ public final class ShooterCalibrationStore {
         geometry.put("wheelToMotorRatio", c.wheelToMotorRatio);
         geometry.put("ticksPerMotorRevolution", c.ticksPerMotorRevolution);
         geometry.put("motorDirection", c.motorDirection.name());
-        geometry.put("hoodName", c.hoodName);
+        // geometry.put("hoodName", c.hoodName);
         return geometry;
     }
 
@@ -123,14 +131,17 @@ public final class ShooterCalibrationStore {
     }
 
     private static void validate(ShooterConfig c) {
-        if (!Double.isFinite(c.minAngle) || !Double.isFinite(c.maxAngle)
-                || c.minAngle <= -Math.PI / 2 || c.maxAngle >= Math.PI / 2 || c.minAngle >= c.maxAngle
-                || !Double.isFinite(c.servoAtMinAngle) || c.servoAtMinAngle < 0 || c.servoAtMinAngle > 1
-                || !Double.isFinite(c.servoAtMaxAngle) || c.servoAtMaxAngle < 0 || c.servoAtMaxAngle > 1
-                || c.servoAtMinAngle == c.servoAtMaxAngle
+        // if (!Double.isFinite(c.minAngle) || !Double.isFinite(c.maxAngle)
+                // || c.minAngle <= -Math.PI / 2 || c.maxAngle >= Math.PI / 2 || c.minAngle >= c.maxAngle
+                // || !Double.isFinite(c.servoAtMinAngle) || c.servoAtMinAngle < 0 || c.servoAtMinAngle > 1
+                // || !Double.isFinite(c.servoAtMaxAngle) || c.servoAtMaxAngle < 0 || c.servoAtMaxAngle > 1
+                // || c.servoAtMinAngle == c.servoAtMaxAngle
+        if (!Double.isFinite(c.fixedLaunchAngle)
+                || c.fixedLaunchAngle <= 0 || c.fixedLaunchAngle >= Math.PI / 2
                 || !Double.isFinite(c.rpmCorrection) || c.rpmCorrection <= 0
                 || !Double.isFinite(c.headingOffset)) {
-            throw new IllegalArgumentException("Invalid hood/RPM calibration.");
+            // throw new IllegalArgumentException("Invalid hood/RPM calibration.");
+            throw new IllegalArgumentException("Invalid fixed-launcher RPM calibration.");
         }
     }
 }
