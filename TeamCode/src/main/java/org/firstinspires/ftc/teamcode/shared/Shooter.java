@@ -22,12 +22,16 @@ import java.util.Set;
 public class Shooter {
   private Servo hood;
   private Servo blocker;
+
   private DcMotorEx flywheel;
   private Follower local;
+
   private Pose3D target;
   private double lauch_vel;
+
   private Controller flywheelController;
   private double ticks_per_revolution;
+  
 
   public Shooter(Follower local, Servo hood, Servo blocker, DcMotorEx flywheel, double ticks_per_revolution) {
     this.hood = hood;
@@ -82,7 +86,7 @@ public class Shooter {
     }
 
     public void setAngle(double degrees) {
-      target_pos = degrees/Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION;
+      target_pos = (degrees - Constant.HOOD_BASE_ANGLE) / Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION;
     }
 
     @Override
@@ -149,12 +153,12 @@ public class Shooter {
 
     @Override
     public void execute() {
-
+      blocker.setPosition(1.0);
     }
 
     @Override
     public boolean done() {
-      return false; // should be a bool to indicate if the robot has shot at the target for this time
+      blocker.setPosition(0.0);
     }
 
     @Override

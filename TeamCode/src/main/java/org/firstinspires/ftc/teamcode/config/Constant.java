@@ -15,9 +15,9 @@ public final class Constant {
     public static final double GRAVITY = 9.80665; // m/s^2
 
     public static final double HOOD_DEGREES_PER_SERVO_REVOLUTION = 30; // this is a guess, you need to fix this
-
-    public static final double POLLEN_VEL = 1;
-    public static final double NECTAR_VEL = 1;
+    public static final double HOOD_BASE_ANGLE = 40.767;
+    public static final double POLLEN_VEL = 1; // need calabrate
+    public static final double NECTAR_VEL = 1; // need calabrate
 
     public static final boolean FIELD_CENTRIC_TELEOP = false;
 }
