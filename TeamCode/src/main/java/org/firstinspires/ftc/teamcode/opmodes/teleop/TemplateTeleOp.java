@@ -88,12 +88,13 @@ public class TemplateTeleOp extends OpMode {
         follower.update();
 
         // code for flywheel management
-        if (gamepad2.left_bumper) {
+
+        if (gamepad2.left_bumper || gamepad1.left_bumper) {
             pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
         } else {
             pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, 0);
         }
-        if (gamepad2.right_bumper) {
+        if (gamepad2.right_bumper || gamepad1.left_bumper) {
             necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.NECTAR_VEL);
         } else {
             necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, 0);
@@ -103,6 +104,13 @@ public class TemplateTeleOp extends OpMode {
         pollen_angle.setAngle(gamepad2.left_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
         nectar_angle.setAngle(gamepad2.right_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
         intake_motor.setPower(gamepad1.left_trigger * Constant.INTAKE_POWER);
+        
+        //intake
+        if (gamepad1.a || gamepad2.a) {
+            intake_motor.setPower(1.0);
+        } else {
+            intake_motor.setPower(0.0);
+        }
 
         Scheduler.execute();
     }
