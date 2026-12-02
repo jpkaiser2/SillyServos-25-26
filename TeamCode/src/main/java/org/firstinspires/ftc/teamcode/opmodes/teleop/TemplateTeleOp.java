@@ -103,10 +103,9 @@ public class TemplateTeleOp extends OpMode {
         //handle hood positions
         pollen_angle.setAngle(gamepad2.left_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
         nectar_angle.setAngle(gamepad2.right_trigger * Constant.HOOD_DEGREES_PER_SERVO_REVOLUTION);
-        intake_motor.setPower(gamepad1.left_trigger * Constant.INTAKE_POWER);
-        
-        //intake
-        if (gamepad1.a || gamepad2.a) {
+        if (gamepad1.left_trigger > 0.1) {
+            intake_motor.setPower(gamepad1.left_trigger * Constant.INTAKE_POWER);
+        } else if (gamepad1.a || gamepad2.a) {
             intake_motor.setPower(1.0);
         } else {
             intake_motor.setPower(0.0);
