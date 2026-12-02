@@ -27,8 +27,9 @@ public class Shooter {
   private Pose3D target;
   private double lauch_vel;
   private Controller flywheelController;
+  private double ticks_per_revolution;
 
-  public Shooter(Follower local, Servo hood, Servo blocker, DcMotorEx flywheel) {
+  public Shooter(Follower local, Servo hood, Servo blocker, DcMotorEx flywheel, double ticks_per_revolution) {
     this.hood = hood;
 
     this.flywheel = flywheel;
@@ -37,11 +38,12 @@ public class Shooter {
 
     this.local = local;
     this.blocker = blocker;
+    this.ticks_per_revolution = ticks_per_revolution;
  }
 
-  public void setFlywheelTargetRpm(double rpm, double ticks_per_rev, double launch_velocity) {
+  public void setFlywheelTargetRpm(double rpm, double launch_velocity) {
     this.lauch_vel = launch_velocity;
-    flywheel.setVelocity(rpm*ticks_per_rev);
+    flywheel.setVelocity(rpm*this.ticks_per_revolution);
   }
 
   public void setTarget(Pose3D target) {

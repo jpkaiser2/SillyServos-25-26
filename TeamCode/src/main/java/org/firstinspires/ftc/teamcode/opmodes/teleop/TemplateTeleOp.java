@@ -38,13 +38,15 @@ public class TemplateTeleOp extends OpMode {
                 follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_S),
                 hardwareMap.get(Servo.class, HardwareNames.BLOCKER_S),
-                hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_S)
+                hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_S),
+                Constant.TICKS_PER_REVOLUTION_FLYWHEEL
         );
         necter_shooter = new Shooter(
                 follower,
                 hardwareMap.get(Servo.class, HardwareNames.HOOD_L),
                 hardwareMap.get(Servo.class, HardwareNames.BLOCKER_L),
-                hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L)
+                hardwareMap.get(DcMotorEx.class,HardwareNames.FLYWHEEL_L),
+                Constant.TICKS_PER_REVOLUTION_FLYWHEEL
         );
 
         intake_motor = hardwareMap.get(DcMotor.class, HardwareNames.TRANSFER);
@@ -60,8 +62,8 @@ public class TemplateTeleOp extends OpMode {
 
     @Override
     public void start() {
-        pollen_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.POLLEN_VEL);
-        necter_shooter.setFlywheelTargetRpm(1600, Constant.TICKS_PER_REVOLUTION_FLYWHEEL, Constant.NECTAR_VEL);
+        pollen_shooter.setFlywheelTargetRpm(1600, Constant.POLLEN_VEL);
+        necter_shooter.setFlywheelTargetRpm(1600, Constant.NECTAR_VEL);
     }
 
     @Override
