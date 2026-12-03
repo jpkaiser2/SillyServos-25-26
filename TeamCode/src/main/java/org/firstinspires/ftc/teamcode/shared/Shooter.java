@@ -87,6 +87,7 @@ public class Shooter {
     return getHoodAngle(dist, height, lauch_vel, artillery);
   }
 
+  // command for setting / maintaining hood angle
   public class AngleHood implements Command {
     private boolean angle_at_target;
     private double target_pos;
@@ -150,7 +151,7 @@ public class Shooter {
     }
   }
 
-
+  // command to shoot / unblock launchers
   public class Shoot implements Command {
 
     public Shoot() {
