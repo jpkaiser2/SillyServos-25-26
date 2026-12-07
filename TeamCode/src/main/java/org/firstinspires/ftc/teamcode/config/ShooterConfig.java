@@ -34,7 +34,9 @@ public final class ShooterConfig {
     // Closed blocks balls; open rotates the blocker clear of the ball path.
     public double gateClosedPosition = 0.0;
     public double gateOpenPosition = 0.5;
-    public DcMotorSimple.Direction motorDirection = DcMotorSimple.Direction.FORWARD;
+    // Shared flywheel direction for TeleOp, tuning, and autonomous.
+    // public DcMotorSimple.Direction motorDirection = DcMotorSimple.Direction.FORWARD;
+    public DcMotorSimple.Direction motorDirection = DcMotorSimple.Direction.REVERSE;
     // Fixed hive coordinates belong in FieldConfig; this class describes the hardware.
     public double launchHeight = 0.4;
     public double forwardOffset = 0.0;
@@ -46,7 +48,7 @@ public final class ShooterConfig {
     public double wheelToMotorRatio = 1.0;
     // Encoder ticks per MOTOR OUTPUT SHAFT revolution, including any internal gearbox.
     public double ticksPerMotorRevolution = 28.0;
-    public double maxWheelRpm = 5000.0;
+    public double maxWheelRpm = 3700.0;
 
     // Calibrate two actual launch angles and their servo positions
     // public double minAngle = Math.toRadians(20);

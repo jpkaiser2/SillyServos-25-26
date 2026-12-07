@@ -1,12 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 
 // Timed forward drive using only the four drive motors. No Pedro or odometry.
+@Disabled
 @Autonomous(name = "Move Forward", group = "Silly Servos")
 public final class AutoForward extends LinearOpMode {
     private static final double DRIVE_POWER = 0.3;

@@ -18,6 +18,8 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterMath;
 // Field-centric manual match controls for either alliance. No auto-aim, nectar, or hood.
 @TeleOp(name = "Fixed Speed TeleOp", group = "Silly Servos")
 public final class FixedSpeedTeleOp extends OpMode {
+    private static final double SPIN_UP_SECONDS = 1.5;
+    private static final double GATE_OPEN_SECONDS = 1.0;
     private static final double GATE_CLOSE_DELAY_SECONDS = 5.0;
     private final ElapsedTime clock = new ElapsedTime();
     private PedroMecanumDrive drive;
@@ -27,12 +29,14 @@ public final class FixedSpeedTeleOp extends OpMode {
     private ShooterConfig settings;
     private double fixedRpm;
     private boolean gateOpen, wasSpinning;
+    private double spinStartedAt = Double.NaN;
+    private double gateOpenedAt = Double.NaN;
     private double flywheelStoppedAt = Double.NaN;
 
     @Override
     public void init() {
         settings = ShooterConfig.POLLEN.copy();
-        // Full configured wheel speed, held constant for this run (currently 5000 RPM).
+        // Full configured wheel speed, held constant for this run.
         fixedRpm = settings.maxWheelRpm;
         if (!Double.isFinite(fixedRpm) || fixedRpm <= 0
                 || !Double.isFinite(settings.wheelToMotorRatio) || settings.wheelToMotorRatio <= 0
@@ -68,6 +72,7 @@ public final class FixedSpeedTeleOp extends OpMode {
         drive.startTeleOpDrive();
         clock.reset();
         wasSpinning = false;
+        spinStartedAt = Double.NaN;
         flywheelStoppedAt = Double.NaN;
         setGateOpen(false);
     }
@@ -88,8 +93,8 @@ public final class FixedSpeedTeleOp extends OpMode {
         boolean feed = (gamepad2.left_bumper || shoot) && !reverse;
         flywheel.setVelocity(ShooterMath.motorTicksPerSecond(spin ? fixedRpm : 0, settings));
         if (!spin) flywheel.setPower(0);
-        updateGate(spin, feed, reverse);
-        intakeTransfer.setPower(reverse ? -1 : feed ? 1 : 0);
+        boolean runIntake = updateShooting(spin, feed, reverse);
+        intakeTransfer.setPower(reverse ? -1 : runIntake ? 1 : 0);
 
         telemetry.addData("Commanded / measured RPM", "%.0f / %.0f", spin ? fixedRpm : 0,
                 ShooterMath.wheelRpm(flywheel.getVelocity(), settings));
@@ -98,32 +103,47 @@ public final class FixedSpeedTeleOp extends OpMode {
             telemetry.addData("Gate closes in (s)", "%.1f",
                     Math.max(0, GATE_CLOSE_DELAY_SECONDS - (clock.seconds() - flywheelStoppedAt)));
         }
-        telemetry.addData("Intake / transfer", reverse ? "Reverse" : feed ? "Forward" : "Stopped");
+        telemetry.addData("Intake / transfer", reverse ? "Reverse" : runIntake ? "Forward" : "Stopped");
+        if (spin && feed && !runIntake) {
+            telemetry.addData("Shooting", gateOpen ? "Opening gate" : "Spinning up");
+        }
         showControls();
     }
 
-    private void updateGate(boolean spin, boolean feed, boolean reverse) {
+    // Advance using elapsed time so driving and button handling remain responsive.
+    private boolean updateShooting(boolean spin, boolean feed, boolean reverse) {
         double now = clock.seconds();
-        if (reverse) {
-            setGateOpen(false);
-            flywheelStoppedAt = Double.NaN;
-        } else if (spin) {
-            flywheelStoppedAt = Double.NaN;
-            if (feed) setGateOpen(true);
-        } else if (gateOpen) {
-            // Start once at the ON -> OFF command transition, not on every stopped loop.
-            // This is command-off time; the flywheel may coast afterward.
-            if (wasSpinning) flywheelStoppedAt = now;
-            if (!Double.isNaN(flywheelStoppedAt)
-                    && now - flywheelStoppedAt >= GATE_CLOSE_DELAY_SECONDS) {
+        if (spin) {
+            if (!wasSpinning) {
+                spinStartedAt = now;
+                // A fresh spin command must restart safely even during delayed gate closing.
                 setGateOpen(false);
-                flywheelStoppedAt = Double.NaN;
+            }
+            flywheelStoppedAt = Double.NaN;
+            if (feed && now - spinStartedAt >= SPIN_UP_SECONDS) setGateOpen(true);
+        } else {
+            spinStartedAt = Double.NaN;
+            if (gateOpen) {
+                // Start once at the ON -> OFF command transition, not on every stopped loop.
+                // X also turns spin off, so reverse shares this delay without restarting it.
+                // This is command-off time; the flywheel may coast afterward.
+                if (wasSpinning) flywheelStoppedAt = now;
+                if (!Double.isNaN(flywheelStoppedAt)
+                        && now - flywheelStoppedAt >= GATE_CLOSE_DELAY_SECONDS) {
+                    setGateOpen(false);
+                    flywheelStoppedAt = Double.NaN;
+                }
             }
         }
         wasSpinning = spin;
+        // LB alone intakes immediately; combined spin/feed waits for both stages.
+        return !reverse && feed && (!spin
+                || (gateOpen && now - gateOpenedAt >= GATE_OPEN_SECONDS));
     }
 
     private void setGateOpen(boolean open) {
+        if (open && !gateOpen) gateOpenedAt = clock.seconds();
+        if (!open) gateOpenedAt = Double.NaN;
         gateOpen = open;
         gate.setPosition(open ? settings.gateOpenPosition : settings.gateClosedPosition);
     }
@@ -136,9 +156,11 @@ public final class FixedSpeedTeleOp extends OpMode {
         telemetry.addData("Fixed wheel RPM", "%.0f", fixedRpm);
         telemetry.addLine("Field-centric / manual aim / either alliance; face field-forward before Play.");
         telemetry.addLine("G1 left stick: drive/strafe | right stick: turn");
-        telemetry.addLine("G2 LB: intake | RB: spin | RB + LB or RT: shoot | X: reverse + close gate");
-        telemetry.addLine("Gate closes 5 seconds after spin is released. Stop closes it immediately.");
-        telemetry.addLine("Spin up before feeding; feeding does not wait for measured RPM.");
+        telemetry.addLine("G2 LB: intake | RB: spin | RB + LB or RT: shoot | X: reverse + stop flywheel");
+        telemetry.addData("Gate closing", "%.1f s after spin stops, including X. Stop closes it immediately.",
+                GATE_CLOSE_DELAY_SECONDS);
+        telemetry.addData("Shooting sequence", "Spin up %.1f s -> open gate and wait %.1f s -> run intake.",
+                SPIN_UP_SECONDS, GATE_OPEN_SECONDS);
         telemetry.update();
     }
 
@@ -151,6 +173,7 @@ public final class FixedSpeedTeleOp extends OpMode {
         }
         if (gate != null) setGateOpen(false);
         wasSpinning = false;
+        spinStartedAt = Double.NaN;
         flywheelStoppedAt = Double.NaN;
         if (drive != null) drive.stop();
     }

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 // Current setup: pollen only, fixed launcher, RPM control. Disabled code is retained in comments.
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -19,6 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 
 // One manually controlled shooter. No Pedro, odometry, gates, or shooter calculations.
 @TeleOp(name = "Drive only TeleOp", group = "Silly Servos")
+@Disabled
 public final class SimpleTeleOp extends OpMode {
     // Change these two names if the single shooter uses different configuration names.
     private static final String FLYWHEEL_NAME = HardwareNames.FLYWHEEL_P;
